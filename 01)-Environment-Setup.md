@@ -38,3 +38,4 @@ Then open a new Mac Terminal or PowerShell window and execute the following comm
 ```
 cockroach start-single-node --insecure --store=./data
 ```
+Then open a browser to http://localhost:8080 to view the dashboard for your local cockroach instance
