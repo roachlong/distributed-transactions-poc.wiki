@@ -16,6 +16,9 @@ Not required, but recommended and very easy to use.  On Mac you can install with
 
 Then from the VS Code Explorer tab click Open Folder and navigate to your local distributed-transactions-poc repository location and select the folder.
 
+## Python
+On Mac we can install Python with ```brew install python``` and on Windows you can follow the instructions [here](https://www.geeksforgeeks.org/how-to-install-python-on-windows) to download and run the installer.
+
 ## Docker
 For Mac you can use brew, but if you're on Mac Silicone you may need additional virtualization software such as colima.
 ```
