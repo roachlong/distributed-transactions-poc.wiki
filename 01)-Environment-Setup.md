@@ -13,6 +13,7 @@ First download and install the [.Net 8.0 SDK](https://download.visualstudio.micr
 Not required, but recommended and very easy to use.  On Mac you can install with ```brew install --cask visual-studio-code``` or you can download for your appropriate platform from [here](https://code.visualstudio.com/download).  Then launch VS Code and open Extensions from the left hand toolbar to make sure you have the following extensions installed:
 * YAML Language Support by Red Hat
 * C# Dev Key Official C# extension from Microsoft
+
 Then from the VS Code Explorer tab click Open Folder and navigate to your local distributed-transactions-poc repository location and select the folder.
 
 ## Docker
