@@ -16,9 +16,6 @@ Not required, but recommended and very easy to use.  On Mac you can install with
 
 Then from the VS Code Explorer tab click Open Folder and navigate to your local distributed-transactions-poc repository location and select the folder.
 
-## Python
-On Mac we can install Python with ```brew install python``` and on Windows you can follow the instructions [here](https://www.geeksforgeeks.org/how-to-install-python-on-windows) to download and run the installer.
-
 ## Docker
 For Mac you can use brew, but if you're on Mac Silicone you may need additional virtualization software such as colima.
 ```
@@ -42,3 +39,14 @@ Then open a new Mac Terminal or PowerShell window and execute the following comm
 cockroach start-single-node --insecure --store=./data
 ```
 Then open a browser to http://localhost:8080 to view the dashboard for your local cockroach instance
+
+## Python
+On Mac we can install Python with ```brew install python``` and on Windows you can follow the instructions [here](https://www.geeksforgeeks.org/how-to-install-python-on-windows) to download and run the installer.
+
+## dbworkload
+This is a tool we use to simulate data flowing into cockroach, developed by one of our colleagues with python.  We can install the tool with ```pip3 install "dbworkload[postgres]"```, and then add it to your path.  On Mac or Linux with Bash you can use:
+```
+echo -e '\nexport PATH=`python3 -m site --user-base`/bin:$PATH' >> ~/.bashrc 
+source ~/.bashrc
+```
+For Windows you can add the location of the dbworkload.exe file (i.e. C:\Users\myname\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_abcdefghijk99\LocalCache\local-packages\Python39\Scripts) to your Windows Path environment variable.  The pip command above should provide the exact path to your local python executables.
