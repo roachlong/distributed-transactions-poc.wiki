@@ -43,6 +43,13 @@ Then open a browser to http://localhost:8080 to view the dashboard for your loca
 ## Python
 On Mac we can install Python with ```brew install python``` and on Windows you can follow the instructions [here](https://www.geeksforgeeks.org/how-to-install-python-on-windows) to download and run the installer.
 
+Then we need to make sure the following packages are installed.
+```
+pip3 install faker
+pip3 install numpy
+pip3 install psycopg
+```
+
 ## dbworkload
 This is a tool we use to simulate data flowing into cockroach, developed by one of our colleagues with python.  We can install the tool with ```pip3 install "dbworkload[postgres]"```, and then add it to your path.  On Mac or Linux with Bash you can use:
 ```
