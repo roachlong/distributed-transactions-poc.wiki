@@ -43,11 +43,12 @@ Then open a browser to http://localhost:8080 to view the dashboard for your loca
 ## Python
 On Mac we can install Python with ```brew install python``` and on Windows you can follow the instructions [here](https://www.geeksforgeeks.org/how-to-install-python-on-windows) to download and run the installer.
 
-Then we need to make sure the following packages are installed.
+Then we need to make sure the following packages are installed, which you may want to run in a python virtual environment.
 ```
-pip3 install faker
-pip3 install numpy
-pip3 install psycopg
+python3 -m venv venv
+venv/bin/pip3 install faker
+venv/bin/pip3 install numpy
+venv/bin/pip3 install psycopg
 ```
 
 ## dbworkload
