@@ -7,7 +7,7 @@ git status
 ```
 
 ## .Net Framework
-First download and install the [.Net 8.0 SDK](https://download.visualstudio.microsoft.com/download/pr/35b0fb29-cadc-4083-aa26-6cecd2e7ffa1/1a9972a435b73ffdd0b462f979ea5b23/dotnet-sdk-8.0.403-osx-arm64.pkg)
+First download and install the .Net 8.0 SDK on [Mac](https://download.visualstudio.microsoft.com/download/pr/35b0fb29-cadc-4083-aa26-6cecd2e7ffa1/1a9972a435b73ffdd0b462f979ea5b23/dotnet-sdk-8.0.403-osx-arm64.pkg) or [Windows]([x64](https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/sdk-8.0.404-windows-x64-installer)
 
 ## Visual Studio Code
 Not required, but recommended and very easy to use.  On Mac you can install with ```brew install --cask visual-studio-code``` or you can download for your appropriate platform from [here](https://code.visualstudio.com/download).  Then launch VS Code and open Extensions from the left hand toolbar to make sure you have the following extensions installed:
