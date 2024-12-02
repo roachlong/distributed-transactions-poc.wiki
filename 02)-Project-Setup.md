@@ -4,4 +4,4 @@ After following the steps in the environment setup to download the project sourc
 1) Then execute ```dotnet nuget add source "https://api.nuget.org/v3/index.json" --name "nuget.org"```
 1) Now ```dotnet nuget list source``` will report the added source
 
-Restart VS Code and the project should initialize and build successfully.
+Restart VS Code and the project should initialize and build successfully with ```dotnet build```.
