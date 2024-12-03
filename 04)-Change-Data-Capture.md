@@ -44,7 +44,7 @@ INTO 'kafka://localhost:9092?topic_name=rebalancing-requests';
 """
 ```
 
-## Trade Capture
+## Trade Executions
 For the initial Trade Capture use case we only have a single topic that is used to publish simulated trade executions.  On Mac we use the ```kafka-topics``` command and on Windows it's ```kafka-topics.sh```.
 ```
 kafka-topics --bootstrap-server localhost:9092 --create --topic trade-executions
