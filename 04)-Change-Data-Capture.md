@@ -31,7 +31,7 @@ SET CLUSTER SETTING enterprise.license = '$license';
 SET CLUSTER SETTING kv.rangefeed.enabled = true;
 """
 ```
-And then configure data for our three types of simulated trade executions to be published into Kafka trade-executions topic after each change is committed to the database.  **Note** that when we use the key_column field to determine which partition a trade is written to for a specific BlockOrderCode, the order of the transactions against that BlockOrderCode are guaranteed, but the order of transactions across distinct BlockOrderCodes may not be, which is why we specify the unordered flag at the end of the command.
+And then configure the data for our three types of simulated trade executions to be published into the Kafka trade-executions topic after each change is committed to the database.  **Note** that when we use the key_column field to determine which partition a trade is written to for a specific BlockOrderCode, the order of the transactions against that BlockOrderCode are guaranteed, but the order of transactions across distinct BlockOrderCodes may not be, which is why we specify the unordered flag at the end of the command.
 ```
 cockroach sql --url "$conn_str" -e """
 CREATE CHANGEFEED FOR TABLE trades.\"BustedTrades\", trades.\"ExecutedTrades\", trades.\"ReplacedTrades\"
