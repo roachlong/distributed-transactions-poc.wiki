@@ -383,3 +383,6 @@ CREATE TABLE public."Trades" (
   UNIQUE INDEX "IX_Trades_BlockOrderCode_BlockOrderSeqNum_Date" ("BlockOrderCode" ASC, "BlockOrderSeqNum" ASC, "Date" ASC)
 )
 ```
+
+## Connection Pool
+TBD
