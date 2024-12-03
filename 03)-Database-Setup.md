@@ -27,7 +27,8 @@ cockroach start-single-node --certs-dir=./certs --store=./data
 
 And create a new admin user for your cluster.
 ```
-cockroach sql --certs-dir ./certs --url "postgresql://localhost:26257/defaultdb?sslmode=verify-full" -e """
+cockroach sql --certs-dir ./certs --url "postgresql://localhost:26257/defaultdb?sslmode=verify-full" -e
+"""
 CREATE ROLE "me" WITH LOGIN PASSWORD 'secret';
 GRANT admin TO me;
 """
