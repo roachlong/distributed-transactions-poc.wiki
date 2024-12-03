@@ -3,4 +3,4 @@ Welcome to the distributed-transactions-poc wiki!  The following pages provide i
 1) [Environment Setup](https://github.com/roachlong/distributed-transactions-poc/wiki/01\)-Environment-Setup): We'll start with the tools you'll need to run the simulation 
 1) [Project Setup](https://github.com/roachlong/distributed-transactions-poc/wiki/02\)-Project-Setup): And confirm the project builds successfully
 1) [Database Setup](https://github.com/roachlong/distributed-transactions-poc/wiki/03\)-Database-Setup): Then initialize your new databases using the migration scripts
-1) [Change Data Capture](https://github.com/roachlong/distributed-transactions-poc/wiki/04\)-Change-Data-Capture): Next we'll setup the infrastructure required to support the transactional outbox pattern
+1) [Change Data Capture](https://github.com/roachlong/distributed-transactions-poc/wiki/04\)-Change-Data-Capture): Next we'll setup infrastructure to support the transactional outbox pattern
