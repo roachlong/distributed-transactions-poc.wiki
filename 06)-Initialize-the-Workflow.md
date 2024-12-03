@@ -1,0 +1,81 @@
+## Rebalancing Groups
+Now that we have some static data defined we can simulate the rebalancing phase to calculate drift and generate customer orders.  But first we'll need to update the rebalancing groups and create the rebalancing requests for the given market date.  This requires a lookup to aggregate portfolios by asset class, portfolio manager and strategy.  To help with the lookup of eligible portfolios and groups we'll want to create a secondary index on the lookup tables.  First let's save the connection string for our database in a terminal shell variable.  We also want to define a variable for the market date that we'll use to rebalance portfolios against.  Any date will work as long as prices exist for the portfolio assets in the market data mart.  On Mac variables are assigned like ```my_var="example"``` and on Windows we proceed the variable assignment with a $ symbol ```$my_var="example"```.
+```
+conn_str="postgresql://localhost:26257/orders?sslmode=require&sslcert=certs%2Fclient.root.crt&sslkey=certs%2Fclient.root.key&sslrootcert=certs%2Fca.crt"
+market_date="2024-11-14"
+```
+
+## Secondary Indexes
+If we run the explain plan below as an example of the portfolio group aggregation you'll notice a lot of lookup joins between secondary indexes and primary key ranges.
+```
+cockroach sql --url "$conn_str" -e """
+explain analyze
+select x.\"AssetClass\", m.\"Name\" as \"ManagerName\", p.\"Strategy\",
+       array_agg(distinct p.\"AccountNum\") as \"AccountNumbers\",
+       array_agg(distinct x.\"Symbol\") as \"SecuritySymbols\"                                
+from holdings.\"Portfolios\" p                                                                                                  
+join holdings.\"PortfolioManagers\" m on m.\"Id\" = p.\"ManagerId\"                                                                 
+join holdings.\"Positions\" x on x.\"PortfolioId\" = p.\"Id\"                                                                       
+where p.\"Eligible\" = true
+  and p.\"OpenedOn\" <= '2024-11-14'                                                                                              
+group by x.\"AssetClass\", m.\"Name\", p.\"Strategy\";
+"""
+```
+
+We can alleviate several of these lookups with indexes on the foreign key fields that store the additional columns required for the aggregation logic.
+```
+cockroach sql --url "$conn_str" -e """
+CREATE INDEX ON holdings.\"Portfolios\" (\"ManagerId\", \"Eligible\", \"OpenedOn\") storing (\"Strategy\", \"AccountNum\");
+CREATE INDEX ON holdings.\"Positions\" (\"PortfolioId\") storing (\"AssetClass\", \"Symbol\");
+"""
+```
+
+## Create Requests
+Now we can aggregate eligible portfolios to define rebalancing groups by asset class, manager and strategy.  This might be a job that kicks off every day with the current date, but for the PoC we can do this with a query using the cockroach sql shell command below.
+```
+cockroach sql --url "$conn_str" -e """
+with market_date as (
+    select cast('$market_date' as date) as value
+),
+aggregation as (
+    select x.\"AssetClass\", m.\"Name\" as \"ManagerName\", p.\"Strategy\",
+           array_agg(distinct p.\"AccountNum\") as \"AccountNumbers\",
+           array_agg(distinct x.\"Symbol\") as \"SecuritySymbols\"
+    from holdings.\"Portfolios\" p
+    join holdings.\"PortfolioManagers\" m on m.\"Id\" = p.\"ManagerId\"
+    join holdings.\"Positions\" x on x.\"PortfolioId\" = p.\"Id\"
+    where p.\"Eligible\" = true
+      and p.\"OpenedOn\" <= (select value from market_date)
+    group by x.\"AssetClass\", m.\"Name\", p.\"Strategy\"
+),
+groups as (
+    insert into \"RebalancingGroups\" (
+        \"GroupNumber\", \"AssetClass\", \"ManagerName\",
+        \"Strategy\", \"AccountNumbers\", \"SecuritySymbols\"
+    )
+    select unordered_unique_rowid(),
+           \"AssetClass\",
+           \"ManagerName\",
+           \"Strategy\",
+           \"AccountNumbers\",
+           \"SecuritySymbols\"
+    from aggregation
+    on conflict (\"AssetClass\", \"ManagerName\", \"Strategy\") 
+    do update set
+        \"AccountNumbers\" = excluded.\"AccountNumbers\",
+        \"SecuritySymbols\" = excluded.\"SecuritySymbols\"
+    returning \"GroupNumber\"
+)
+insert into \"RebalancingRequests\" (\"RequestNumber\", \"GroupNumber\", \"Date\")
+select unordered_unique_rowid(), \"GroupNumber\", (select value from market_date)
+from groups
+on conflict do nothing;
+"""
+```
+
+We can view some sample data with
+```
+cockroach sql --url "$conn_str" -e "select * from \"RebalancingGroups\" limit 5;"
+cockroach sql --url "$conn_str" -e "select * from \"RebalancingRequests\" limit 5;"
+```
+But you should also see the rebalancing requests show up in the Kafka UI at http://localhost:8088/ui/clusters/local/all-topics/rebalancing-requests.
