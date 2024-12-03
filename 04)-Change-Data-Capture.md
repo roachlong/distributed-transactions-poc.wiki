@@ -36,7 +36,7 @@ After the topic is created you can describe the topic to confirm the configurati
 kafka-topics --bootstrap-server localhost:9092 --describe --topic rebalancing-requests
 ```
 
-As requests are created we'll publish them onto the Kafka rebalancing-requests topic after each change is committed to the database.
+We'll configure the data for our rebalancing requests to be published onto the Kafka rebalancing-requests topic after each change is committed to the database.
 ```
 cockroach sql --url "$conn_str" -e """
 CREATE CHANGEFEED FOR TABLE orders.\"RebalancingRequests\"
