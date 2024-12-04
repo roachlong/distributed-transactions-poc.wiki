@@ -1,4 +1,5 @@
-After following the steps in the environment setup to download the project source code and open in VS Code or another IDE, we just need to make sure the required packages are installed.  If you open the project and get an error that states Nuget failed to restore packages then open up the terminal window ``` Ctrl+` ``` and follow the steps outlined below.
+## Build the Project
+After following the steps in the environment setup to download the project source code and open in VS Code or another code editor or IDE, we just need to make sure the required packages are installed.  If you open the project and get an error that states Nuget failed to restore packages then open up the terminal window ``` Ctrl+` ``` and follow the steps outlined below.
 
 1) ```dotnet nuget list source``` should report ```No sources found.```
 1) Then execute ```dotnet nuget add source "https://api.nuget.org/v3/index.json" --name "nuget.org"```
