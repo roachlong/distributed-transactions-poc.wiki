@@ -30,6 +30,19 @@ CREATE INDEX ON holdings.\"Positions\" (\"PortfolioId\") storing (\"AssetClass\"
 """
 ```
 
+## Startup Listeners
+Before we create the rebalancing requests we should start our consumer applications in separate terminal windows.  These consumer apps will run indefinitely until they are cancelled with ```Ctrl+C```.
+
+1) **Rebalance Request** will listen for rebalancing requests coming from Create Requests query below on the rebalancing-requests topic and split them into individual Security Requests and writes them to the RebalancingSecurities table in the orders database.
+```
+dotnet DistributedTransactions.RebalanceRequest/bin/Debug/net8.0/DistributedTransactions.RebalanceRequest.dll
+```
+
+2) **Trade Capture** will listen for messages coming from the Trade Simulator on the trade-executions topic and write them to the Trades table in the allocations database.
+```
+dotnet DistributedTransactions.TradeCapture/bin/Debug/net8.0/DistributedTransactions.TradeCapture.dll
+```
+
 ## Create Requests
 Now we can aggregate eligible portfolios to define rebalancing groups by asset class, manager and strategy.  This might be a job that kicks off every day with the current date, but for the PoC we can do this with a query using the cockroach sql shell command below.
 ```
