@@ -35,11 +35,13 @@ Before we create the rebalancing requests we should start our consumer applicati
 
 1) **Rebalance Request** will listen for rebalancing requests coming from Create Requests query below on the rebalancing-requests topic and split them into individual Security Requests and writes them to the RebalancingSecurities table in the orders database.
 ```
+export DATABASE_URL="postgresql://me:secret@localhost:26257/orders?sslmode=require"
 dotnet DistributedTransactions.RebalanceRequest/bin/Debug/net8.0/DistributedTransactions.RebalanceRequest.dll
 ```
 
 2) **Trade Capture** will listen for messages coming from the Trade Simulator on the trade-executions topic and write them to the Trades table in the allocations database.
 ```
+export DATABASE_URL="postgresql://me:secret@localhost:26257/trades?sslmode=require"
 dotnet DistributedTransactions.TradeCapture/bin/Debug/net8.0/DistributedTransactions.TradeCapture.dll
 ```
 
