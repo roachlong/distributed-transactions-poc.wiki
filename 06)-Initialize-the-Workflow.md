@@ -50,11 +50,9 @@ aggregation as (
 ),
 groups as (
     insert into \"RebalancingGroups\" (
-        \"GroupNumber\", \"AssetClass\", \"ManagerName\",
-        \"Strategy\", \"AccountNumbers\", \"SecuritySymbols\"
+        \"AssetClass\", \"ManagerName\", \"Strategy\", \"AccountNumbers\", \"SecuritySymbols\"
     )
-    select unordered_unique_rowid(),
-           \"AssetClass\",
+    select \"AssetClass\",
            \"ManagerName\",
            \"Strategy\",
            \"AccountNumbers\",
@@ -66,8 +64,8 @@ groups as (
         \"SecuritySymbols\" = excluded.\"SecuritySymbols\"
     returning \"GroupNumber\"
 )
-insert into \"RebalancingRequests\" (\"RequestNumber\", \"GroupNumber\", \"Date\")
-select unordered_unique_rowid(), \"GroupNumber\", (select value from market_date)
+insert into \"RebalancingRequests\" (\"GroupNumber\", \"Date\")
+select \"GroupNumber\", (select value from market_date)
 from groups
 on conflict do nothing;
 """
