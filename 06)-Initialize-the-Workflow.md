@@ -30,7 +30,7 @@ CREATE INDEX ON holdings.\"Positions\" (\"PortfolioId\") storing (\"AssetClass\"
 """
 ```
 
-## Startup Listeners
+## Topic Consumers
 Before we create the rebalancing requests we should start our consumer applications in separate terminal windows.  These consumer apps will run indefinitely until they are cancelled with ```Ctrl+C```.
 
 1) **Rebalance Request** will listen for rebalancing requests coming from Create Requests query below on the rebalancing-requests topic and split them into individual Security Requests and writes them to the RebalancingSecurities table in the orders database.
