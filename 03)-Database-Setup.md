@@ -205,6 +205,24 @@ CREATE TABLE public."RebalancingRequests" (
   UNIQUE INDEX "IX_RebalancingRequests_RequestNumber" ("RequestNumber" ASC)
 )
 ```
+Which are broken down into individual security level requests.
+```
+CREATE TABLE public."RebalancingSecurities" (
+  "Id" UUID NOT NULL DEFAULT gen_random_uuid(),
+  "RequestNumber" INT8 NOT NULL,
+  "GroupNumber" INT8 NOT NULL,
+  "Date" TIMESTAMPTZ NOT NULL,
+  "AccountNumbers" STRING[] NOT NULL,
+  "AssetClass" STRING NOT NULL,
+  "Symbol" STRING NOT NULL,
+  "CreatedOn" TIMESTAMPTZ NOT NULL DEFAULT now():::TIMESTAMPTZ,
+  "CreatedBy" STRING NOT NULL DEFAULT 'system':::STRING,
+  "ModifiedOn" TIMESTAMPTZ NOT NULL DEFAULT now():::TIMESTAMPTZ,
+  "ModifiedBy" STRING NOT NULL DEFAULT 'system':::STRING,
+  CONSTRAINT "PK_RebalancingSecurities" PRIMARY KEY ("Id" ASC),
+  UNIQUE INDEX "IX_RebalancingSecurities_RequestNumber_Symbol" ("RequestNumber" ASC, "Symbol" ASC)
+)
+```
 For each request, the securities tied to the group are analyzed across accounts for drift and the results are stored in the customer orders table.
 ```
 CREATE TABLE public."CustomerOrders" (
