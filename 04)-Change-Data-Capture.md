@@ -44,6 +44,25 @@ INTO 'kafka://localhost:9092?topic_name=rebalancing-requests';
 """
 ```
 
+## Security Requests
+Rebalancing requests will be decomposed into individual security requests and published onto a single topic that is used to trigger drift analysis and generate customer orders.  On Mac we use the ```kafka-topics``` command and on Windows it's ```kafka-topics.sh```.
+```
+kafka-topics --bootstrap-server localhost:9092 --create --topic security-requests
+```
+
+After the topic is created you can describe the topic to confirm the configuration information
+```
+kafka-topics --bootstrap-server localhost:9092 --describe --topic security-requests
+```
+
+We'll configure the data for our security requests to be published onto the Kafka security-requests topic after each change is committed to the database.
+```
+cockroach sql --url "$conn_str" -e """
+CREATE CHANGEFEED FOR TABLE orders.\"RebalancingSecurities\"
+INTO 'kafka://localhost:9092?topic_name=security-requests';
+"""
+```
+
 ## Trade Executions
 For the initial Trade Capture use case we only have a single topic that is used to publish simulated trade executions.  On Mac we use the ```kafka-topics``` command and on Windows it's ```kafka-topics.sh```.
 ```
