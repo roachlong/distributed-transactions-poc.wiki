@@ -39,7 +39,7 @@ export DATABASE_URL="postgresql://me:secret@localhost:26257/orders?sslmode=requi
 dotnet DistributedTransactions.RebalanceRequest/bin/Debug/net8.0/DistributedTransactions.RebalanceRequest.dll
 ```
 
-2) **Security Request** will listen for security requests coming from Rebalance Request processor on the security-requests topic and calculate customer drifts that will be aggregated into block orders and written to the BlockOrders table in the orders database.
+2) **Security Request** will listen for security requests coming from the Rebalance Request processor on the security-requests topic and calculate customer drifts that will be aggregated into block orders and written to the BlockOrders table in the orders database.
 ```
 export DATABASE_URL="postgresql://me:secret@localhost:26257/orders?sslmode=require"
 dotnet DistributedTransactions.SecurityRequest/bin/Debug/net8.0/DistributedTransactions.SecurityRequest.dll
