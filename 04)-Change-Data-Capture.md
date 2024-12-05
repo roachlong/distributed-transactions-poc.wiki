@@ -63,6 +63,25 @@ INTO 'kafka://localhost:9092?topic_name=security-requests';
 """
 ```
 
+## Block Orders
+Security requests will be evaluated at the account portfolio level and then aggregated into block orders that are published onto a single topic that is used to trigger simulated trade executions.  On Mac we use the ```kafka-topics``` command and on Windows it's ```kafka-topics.sh```.
+```
+kafka-topics --bootstrap-server localhost:9092 --create --topic block-orders
+```
+
+After the topic is created you can describe the topic to confirm the configuration information
+```
+kafka-topics --bootstrap-server localhost:9092 --describe --topic block-orders
+```
+
+We'll configure the data for our block orders to be published onto the Kafka block-orders topic after each change is committed to the database.
+```
+cockroach sql --url "$conn_str" -e """
+CREATE CHANGEFEED FOR TABLE orders.\"BlockOrders\"
+INTO 'kafka://localhost:9092?topic_name=block-orders';
+"""
+```
+
 ## Trade Executions
 For the initial Trade Capture use case we only have a single topic that is used to publish simulated trade executions.  On Mac we use the ```kafka-topics``` command and on Windows it's ```kafka-topics.sh```.
 ```
