@@ -45,19 +45,19 @@ export DATABASE_URL="postgresql://me:secret@localhost:26257/orders?sslmode=requi
 dotnet DistributedTransactions.SecurityRequest/bin/Debug/net8.0/DistributedTransactions.SecurityRequest.dll
 ```
 
-3) **Simulator** will listen for block orders coming from the Security Request processor on the block-orders topic and simulate trade executions that will draw down on the block orders and write the results to the Busted, Replaced or ExecutedTrades tables in the trades database.
+3) **Trade Execution** will listen for block orders coming from the Security Request processor on the block-orders topic and simulate trade executions that will draw down on the block orders and write the results to the Busted, Replaced or ExecutedTrades tables in the trades database.
 ```
 export DATABASE_URL="postgresql://me:secret@localhost:26257/trades?sslmode=require"
-dotnet DistributedTransactions.Simulator/bin/Debug/net8.0/DistributedTransactions.Simulator.dll
+dotnet DistributedTransactions.TradeExecution/bin/Debug/net8.0/DistributedTransactions.TradeExecution.dll
 ```
 
-4) **Trade Capture** will listen for messages coming from the Trade Simulator on the trade-executions topic and write them to the Trades table in the allocations database.
+4) **Trade Capture** will listen for messages coming from the Trade Execution simulator on the trade-executions topic and write them to the Trades table in the allocations database.
 ```
 export DATABASE_URL="postgresql://me:secret@localhost:26257/allocations?sslmode=require"
 dotnet DistributedTransactions.TradeCapture/bin/Debug/net8.0/DistributedTransactions.TradeCapture.dll
 ```
 
-## Rebalancing Requests
+## Create Rebalancing Requests
 Now we can aggregate eligible portfolios to define rebalancing groups by asset class, manager and strategy.  This might be a job that kicks off every day with the current date, but for the PoC we can do this with a query using the cockroach sql shell command below.
 ```
 cockroach sql --url "$conn_str" -e """
