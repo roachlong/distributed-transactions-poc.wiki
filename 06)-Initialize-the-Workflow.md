@@ -45,9 +45,15 @@ export DATABASE_URL="postgresql://me:secret@localhost:26257/orders?sslmode=requi
 dotnet DistributedTransactions.SecurityRequest/bin/Debug/net8.0/DistributedTransactions.SecurityRequest.dll
 ```
 
-3) **Trade Capture** will listen for messages coming from the Trade Simulator on the trade-executions topic and write them to the Trades table in the allocations database.
+3) **Simulator** will listen for block orders coming from the Security Request processor on the block-orders topic and simulate trade executions that will draw down on the block orders and write the results to the Busted, Replaced or ExecutedTrades tables in the trades database.
 ```
 export DATABASE_URL="postgresql://me:secret@localhost:26257/trades?sslmode=require"
+dotnet DistributedTransactions.Simulator/bin/Debug/net8.0/DistributedTransactions.Simulator.dll
+```
+
+4) **Trade Capture** will listen for messages coming from the Trade Simulator on the trade-executions topic and write them to the Trades table in the allocations database.
+```
+export DATABASE_URL="postgresql://me:secret@localhost:26257/allocations?sslmode=require"
 dotnet DistributedTransactions.TradeCapture/bin/Debug/net8.0/DistributedTransactions.TradeCapture.dll
 ```
 
