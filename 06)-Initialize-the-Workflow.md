@@ -57,7 +57,7 @@ export DATABASE_URL="postgresql://me:secret@localhost:26257/allocations?sslmode=
 dotnet DistributedTransactions.TradeCapture/bin/Debug/net8.0/DistributedTransactions.TradeCapture.dll
 ```
 
-## Create Requests
+## Rebalancing Requests
 Now we can aggregate eligible portfolios to define rebalancing groups by asset class, manager and strategy.  This might be a job that kicks off every day with the current date, but for the PoC we can do this with a query using the cockroach sql shell command below.
 ```
 cockroach sql --url "$conn_str" -e """
