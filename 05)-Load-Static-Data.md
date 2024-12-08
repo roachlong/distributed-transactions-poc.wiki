@@ -28,7 +28,7 @@ dbworkload run -w load_prices.py -c $num_connections -i $num_files --uri "$conn_
     }"
 ```
 
-And view some sample data with
+And view some sample data with the following query.  **Note**: with Windows PowerShell use two pairs of double quotes around the table name, i.e. ``` \""Prices\"" ```
 ```
 cockroach sql --url "$conn_str" -e "select * from \"Prices\" limit 5;"
 ```
@@ -53,7 +53,7 @@ Then we can use our dbworkload script to create the portfolios.
 dbworkload run -w create_portfolios.py -c $num_connections -i $num_portfolios --uri "$conn_str"
 ```
 
-And view some sample data with
+And view some sample data with the following queries.  **Note**: with Windows PowerShell use two pairs of double quotes around each of the table names, i.e. ``` \""PortfolioManagers\"" ```
 ```
 cockroach sql --url "$conn_str" -e "select * from \"PortfolioManagers\" limit 5;"
 cockroach sql --url "$conn_str" -e "select * from \"Portfolios\" limit 5;"
