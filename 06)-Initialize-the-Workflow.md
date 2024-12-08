@@ -6,7 +6,7 @@ market_date="2024-11-14"
 ```
 
 ## Secondary Indexes
-If we run the explain plan below as an example of the portfolio group aggregation you'll notice a lot of lookup joins between secondary indexes and primary key ranges.
+If we run the explain plan below as an example of the portfolio group aggregation you'll notice a lot of lookup joins between secondary indexes and primary key ranges.  **Note**: with Windows PowerShell use two pairs of double quotes around each of the table and field names, i.e. ``` \""Name\"" ```
 ```
 cockroach sql --url "$conn_str" -e """
 explain analyze
@@ -22,7 +22,7 @@ group by x.\"AssetClass\", m.\"Name\", p.\"Strategy\";
 """
 ```
 
-We can alleviate several of these lookups with indexes on the foreign key fields that store the additional columns required for the aggregation logic.
+We can alleviate several of these lookups with indexes on the foreign key fields that store the additional columns required for the aggregation logic.  **Note**: with Windows PowerShell use two pairs of double quotes around each of the table and field names, i.e. ``` \""Portfolios\"" ```
 ```
 cockroach sql --url "$conn_str" -e """
 CREATE INDEX ON holdings.\"Portfolios\" (\"ManagerId\", \"Eligible\", \"OpenedOn\") storing (\"Strategy\", \"AccountNum\");
@@ -33,32 +33,32 @@ CREATE INDEX ON holdings.\"Positions\" (\"PortfolioId\") storing (\"AssetClass\"
 ## Topic Consumers
 Before we create the rebalancing requests we should start our consumer applications in separate terminal windows.  These consumer apps will run indefinitely until they are cancelled with ```Ctrl+C```.
 
-1) **Rebalance Request** will listen for rebalancing requests coming from Create Requests query below on the rebalancing-requests topic and split them into individual Security Requests and writes them to the RebalancingSecurities table in the orders database.
+1) **Rebalance Request** will listen for rebalancing requests coming from Create Requests query below on the rebalancing-requests topic and split them into individual Security Requests and writes them to the RebalancingSecurities table in the orders database.  **Note**: with Windows PowerShell use ```$env:``` instead of ```export```.
 ```
 export DATABASE_URL="postgresql://me:secret@localhost:26257/orders?sslmode=require"
 dotnet DistributedTransactions.RebalanceRequest/bin/Debug/net8.0/DistributedTransactions.RebalanceRequest.dll
 ```
 
-2) **Security Request** will listen for security requests coming from the Rebalance Request processor on the security-requests topic and calculate customer drifts that will be aggregated into block orders and written to the BlockOrders table in the orders database.
+2) **Security Request** will listen for security requests coming from the Rebalance Request processor on the security-requests topic and calculate customer drifts that will be aggregated into block orders and written to the BlockOrders table in the orders database.  **Note**: with Windows PowerShell use ```$env:``` instead of ```export```.
 ```
 export DATABASE_URL="postgresql://me:secret@localhost:26257/orders?sslmode=require"
 dotnet DistributedTransactions.SecurityRequest/bin/Debug/net8.0/DistributedTransactions.SecurityRequest.dll
 ```
 
-3) **Trade Execution** will listen for block orders coming from the Security Request processor on the block-orders topic and simulate trade executions that will draw down on the block orders and write the results to the Busted, Replaced or ExecutedTrades tables in the trades database.
+3) **Trade Execution** will listen for block orders coming from the Security Request processor on the block-orders topic and simulate trade executions that will draw down on the block orders and write the results to the Busted, Replaced or ExecutedTrades tables in the trades database.  **Note**: with Windows PowerShell use ```$env:``` instead of ```export```.
 ```
 export DATABASE_URL="postgresql://me:secret@localhost:26257/trades?sslmode=require"
 dotnet DistributedTransactions.TradeExecution/bin/Debug/net8.0/DistributedTransactions.TradeExecution.dll
 ```
 
-4) **Trade Capture** will listen for messages coming from the Trade Execution simulator on the trade-executions topic and write them to the Trades table in the allocations database.
+4) **Trade Capture** will listen for messages coming from the Trade Execution simulator on the trade-executions topic and write them to the Trades table in the allocations database.  **Note**: with Windows PowerShell use ```$env:``` instead of ```export```.
 ```
 export DATABASE_URL="postgresql://me:secret@localhost:26257/allocations?sslmode=require"
 dotnet DistributedTransactions.TradeCapture/bin/Debug/net8.0/DistributedTransactions.TradeCapture.dll
 ```
 
 ## Create Rebalancing Requests
-Now we can aggregate eligible portfolios to define rebalancing groups by asset class, manager and strategy.  This might be a job that kicks off every day with the current date, but for the PoC we can do this with a query using the cockroach sql shell command below.
+Now we can aggregate eligible portfolios to define rebalancing groups by asset class, manager and strategy.  This might be a job that kicks off every day with the current date, but for the PoC we can do this with a query using the cockroach sql shell command below.  **Note**: with Windows PowerShell use use two pairs of double quotes around each of the table and field names, i.e. ``` \""AssetClass\"" ```.
 ```
 cockroach sql --url "$conn_str" -e """
 with market_date as (
@@ -98,7 +98,7 @@ on conflict do nothing;
 """
 ```
 
-We can view some sample data with
+We can view some sample data with the following queries.  **Note**: with Windows PowerShell use use two pairs of double quotes around each of the table names, i.e. ``` \""RebalancingGroups\"" ```.
 ```
 cockroach sql --url "$conn_str" -e "select * from \"RebalancingGroups\" limit 5;"
 cockroach sql --url "$conn_str" -e "select * from \"RebalancingRequests\" limit 5;"
