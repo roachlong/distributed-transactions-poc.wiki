@@ -103,4 +103,4 @@ We can view some sample data with
 cockroach sql --url "$conn_str" -e "select * from \"RebalancingGroups\" limit 5;"
 cockroach sql --url "$conn_str" -e "select * from \"RebalancingRequests\" limit 5;"
 ```
-But you should also see the rebalancing requests show up in the Kafka UI at http://localhost:8088/ui/clusters/local/all-topics/rebalancing-requests.
+But you should also see the rebalancing requests show up in the Kafka UI at http://localhost:8088/ui/clusters/local/all-topics/rebalancing-requests.  And if all the topic consumers are running then you should see the entire process of security decomposition, order flow, trade execution and capture all the way to the Trades table in the allocations database.
