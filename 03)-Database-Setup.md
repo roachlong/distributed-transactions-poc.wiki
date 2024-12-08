@@ -37,7 +37,10 @@ Now you can log into the cockroachdb console for your secure cluster using the c
 ## Data Models
 The PoC uses EF Core's code first approach to define our data models and leverages object model hierarchies to enforce conformity.  All object models inherit from a BaseDomainModel, which includes a Guid Id field for the primary key of every table along with some additional fields for audit capabilities.  Each data mart also includes an empty database specific DomainModel class that is simply used as a tag to segregate the configuration classes when setting up the context for each database.
 
-Open a terminal in Visual Studio Code ``` Ctrl+` ``` and execute each of the entity framework (ef) commands below to initialize the databases for the distributed transactions PoC.
+Open a terminal in Visual Studio Code ``` Ctrl+` ``` and execute each of the entity framework (ef) commands below to initialize the databases for the distributed transactions PoC from the DistributedTransactions.Console app folder.
+```
+cd DistributedTransactions.Console
+```
 
 ## Database URL
 Before migrating the data models into the database we need to set an environment variable for the database url using the credentials you provided above. On Mac
