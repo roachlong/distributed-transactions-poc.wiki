@@ -16,8 +16,8 @@ cp certs/client.root.key ~/.postgresql/postgresql.key
 ```
 Or on Windows
 ```
-cp certs\client.root.crt %APPDATA%\postgresql\root.crt
-cp certs\client.root.key %APPDATA%\postgresql\postgresql.key
+cp certs\client.root.crt $env:APPDATA\.postgresql\root.crt
+cp certs\client.root.key $env:APPDATA\.postgresql\postgresql.key
 ```
 
 Then restart your single node instance with the new certs.
