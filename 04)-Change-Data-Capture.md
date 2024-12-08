@@ -4,7 +4,9 @@ CDC will provide the mechanism that will enable a guaranteed delivery data pipel
 ## Kafka Configuration
 There's a docker compose file in the kafka folder that we can use to launch our local instance of kafka, which will configure a single replica with 10 partitions.
 ```
-(cd kafka; docker-compose up --detach)
+cd kafka
+docker-compose up --detach
+cd ..
 ```
 Once launched you can confirm the containers are up and running with ```docker ps```.  Then we can create our topics and you can investigate your Kafka cluster at http://localhost:8088/
 
@@ -26,7 +28,7 @@ SET CLUSTER SETTING kv.rangefeed.enabled = true;
 ```
 
 ## Rebalancing Requests
-For the initial Rebalancing use case we want to push requests onto a single topic that is used to kick off the process for rebalancing a portfolio group.  On Mac we use the ```kafka-topics``` command and on Windows it's ```kafka-topics.sh```.
+For the initial Rebalancing use case we want to push requests onto a single topic that is used to kick off the process for rebalancing a portfolio group.
 ```
 kafka-topics --bootstrap-server localhost:9092 --create --topic rebalancing-requests
 ```
@@ -36,7 +38,7 @@ After the topic is created you can describe the topic to confirm the configurati
 kafka-topics --bootstrap-server localhost:9092 --describe --topic rebalancing-requests
 ```
 
-We'll configure the data for our rebalancing requests to be published onto the Kafka rebalancing-requests topic after each change is committed to the database.
+We'll configure the data for our rebalancing requests to be published onto the Kafka rebalancing-requests topic after each change is committed to the database.  **Note**: with Windows PowerShell use two pairs of double quotes around the table name, i.e. ``` \""RebalancingRequests\"" ```
 ```
 cockroach sql --url "$conn_str" -e """
 CREATE CHANGEFEED FOR TABLE orders.\"RebalancingRequests\"
@@ -45,7 +47,7 @@ INTO 'kafka://localhost:9092?topic_name=rebalancing-requests';
 ```
 
 ## Security Requests
-Rebalancing requests will be decomposed into individual security requests and published onto a single topic that is used to trigger drift analysis and generate customer orders.  On Mac we use the ```kafka-topics``` command and on Windows it's ```kafka-topics.sh```.
+Rebalancing requests will be decomposed into individual security requests and published onto a single topic that is used to trigger drift analysis and generate customer orders.
 ```
 kafka-topics --bootstrap-server localhost:9092 --create --topic security-requests
 ```
@@ -55,7 +57,7 @@ After the topic is created you can describe the topic to confirm the configurati
 kafka-topics --bootstrap-server localhost:9092 --describe --topic security-requests
 ```
 
-We'll configure the data for our security requests to be published onto the Kafka security-requests topic after each change is committed to the database.
+We'll configure the data for our security requests to be published onto the Kafka security-requests topic after each change is committed to the database.  **Note**: with Windows PowerShell use two pairs of double quotes around the table name, i.e. ``` \""RebalancingSecurities\"" ```
 ```
 cockroach sql --url "$conn_str" -e """
 CREATE CHANGEFEED FOR TABLE orders.\"RebalancingSecurities\"
@@ -64,7 +66,7 @@ INTO 'kafka://localhost:9092?topic_name=security-requests';
 ```
 
 ## Block Orders
-Security requests will be evaluated at the account portfolio level and then aggregated into block orders that are published onto a single topic that is used to trigger simulated trade executions.  On Mac we use the ```kafka-topics``` command and on Windows it's ```kafka-topics.sh```.
+Security requests will be evaluated at the account portfolio level and then aggregated into block orders that are published onto a single topic that is used to trigger simulated trade executions.
 ```
 kafka-topics --bootstrap-server localhost:9092 --create --topic block-orders
 ```
@@ -74,7 +76,7 @@ After the topic is created you can describe the topic to confirm the configurati
 kafka-topics --bootstrap-server localhost:9092 --describe --topic block-orders
 ```
 
-We'll configure the data for our block orders to be published onto the Kafka block-orders topic after each change is committed to the database.
+We'll configure the data for our block orders to be published onto the Kafka block-orders topic after each change is committed to the database.  **Note**: with Windows PowerShell use two pairs of double quotes around the table name, i.e. ``` \""BlockOrders\"" ```
 ```
 cockroach sql --url "$conn_str" -e """
 CREATE CHANGEFEED FOR TABLE orders.\"BlockOrders\"
@@ -83,7 +85,7 @@ INTO 'kafka://localhost:9092?topic_name=block-orders';
 ```
 
 ## Trade Executions
-For the initial Trade Capture use case we only have a single topic that is used to publish simulated trade executions.  On Mac we use the ```kafka-topics``` command and on Windows it's ```kafka-topics.sh```.
+For the initial Trade Capture use case we only have a single topic that is used to publish simulated trade executions.
 ```
 kafka-topics --bootstrap-server localhost:9092 --create --topic trade-executions
 ```
@@ -93,7 +95,7 @@ After the topic is created you can describe the topic to confirm the configurati
 kafka-topics --bootstrap-server localhost:9092 --describe --topic trade-executions
 ```
 
-We'll configure the data for our three types of simulated trade executions to be published into the Kafka trade-executions topic after each change is committed to the database.  **Note** that when we use the key_column field to determine which partition a trade is written to for a specific BlockOrderCode, the order of the transactions against that BlockOrderCode are guaranteed, but the order of transactions across distinct BlockOrderCodes may not be, which is why we specify the unordered flag at the end of the command.
+We'll configure the data for our three types of simulated trade executions to be published into the Kafka trade-executions topic after each change is committed to the database.  **Note** that when we use the key_column field to determine which partition a trade is written to for a specific BlockOrderCode, the order of the transactions against that BlockOrderCode are guaranteed, but the order of transactions across distinct BlockOrderCodes may not be, which is why we specify the unordered flag at the end of the command.  **Note**: with Windows PowerShell use two pairs of double quotes around each of the table names, i.e. ``` \""BustedTrades\"" ```
 ```
 cockroach sql --url "$conn_str" -e """
 CREATE CHANGEFEED FOR TABLE trades.\"BustedTrades\", trades.\"ExecutedTrades\", trades.\"ReplacedTrades\"
