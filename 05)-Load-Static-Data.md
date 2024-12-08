@@ -19,7 +19,7 @@ batch_size=128
 data_folder="./prices/20241114"
 ```
 
-Then we can use our dbworkload script to load the prices.
+Then we can use our dbworkload script to load the prices.  **Note**: with Windows PowerShell replace each backslash(\") with a pair of double quotes around the json properties, i.e. ``` ""asset_class"": ""$asset_class"" ```
 ```
 dbworkload run -w load_prices.py -c $num_connections -i $num_files --uri "$conn_str" --args "{
         \"asset_class\": \"$asset_class\",
