@@ -25,7 +25,7 @@ Then restart your single node instance with the new certs.
 cockroach start-single-node --certs-dir=./certs --store=./data
 ```
 
-And create a new admin user for your cluster.
+And create a new admin user for your cluster.  **Note**: with Windows PowerShell use two pairs of double quotes around me, i.e. ``` ""me"" ```
 ```
 cockroach sql --certs-dir ./certs --url "postgresql://localhost:26257/defaultdb?sslmode=verify-full" -e """
 CREATE ROLE "me" WITH LOGIN PASSWORD 'secret';
