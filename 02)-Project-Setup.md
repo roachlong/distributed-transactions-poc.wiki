@@ -10,5 +10,5 @@ Restart VS Code and the project should initialize and build successfully with ``
 ## Install the Tools
 Also, with the PoC we're using EF Core packages to initialize the database and you'll need to make sure you have the dotnet ef tools installed with your build.
 ```
-dotnet install tool --global dotnet-ef --version 8.*
+dotnet tool install --global dotnet-ef --version 8.*
 ```
