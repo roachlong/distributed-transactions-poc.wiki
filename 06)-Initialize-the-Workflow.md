@@ -63,7 +63,7 @@ cockroach sql --url "$conn_str" -e """
 select to_char(\"OpenedOn\", 'YYYY') as \"Year\",
        max(\"OpenedOn\") as \"LastOpen\",
        count(\"Id\") as \"NumPortfolios\"
-from \"Portfolios\"
+from holdings.\"Portfolios\"
 where \"Eligible\" = true
 group by 1
 order by 1; 
