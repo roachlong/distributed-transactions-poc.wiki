@@ -1,8 +1,7 @@
 ## Rebalancing Groups
-Now that we have some static data defined we can simulate the rebalancing phase to calculate drift and generate customer orders.  But first we'll need to update the rebalancing groups and create the rebalancing requests for the given market date.  This requires a lookup to aggregate portfolios by asset class, portfolio manager and strategy.  To help with the lookup of eligible portfolios and groups we'll want to create a secondary index on the lookup tables.  First let's save the connection string for our database in a terminal shell variable.  We also want to define a variable for the market date that we'll use to rebalance portfolios against.  Any date will work as long as prices exist for the portfolio assets in the market data mart.  On Mac variables are assigned like ```my_var="example"``` and on Windows we proceed the variable assignment with a $ symbol ```$my_var="example"```.
+Now that we have some static data defined we can simulate the rebalancing phase to calculate drift and generate customer orders.  But first we'll need to update the rebalancing groups and create the rebalancing requests for the given market date.  This requires a lookup to aggregate portfolios by asset class, portfolio manager and strategy.  To help with the lookup of eligible portfolios and groups we'll want to create a secondary index on the lookup tables.  First let's save the connection string for our database in a terminal shell variable.  On Mac variables are assigned like ```my_var="example"``` and on Windows we proceed the variable assignment with a $ symbol ```$my_var="example"```.
 ```
 conn_str="postgresql://localhost:26257/orders?sslmode=require&sslcert=certs%2Fclient.root.crt&sslkey=certs%2Fclient.root.key&sslrootcert=certs%2Fca.crt"
-market_date="2024-11-14"
 ```
 
 ## Secondary Indexes
@@ -58,7 +57,25 @@ dotnet DistributedTransactions.TradeCapture/bin/Debug/net8.0/DistributedTransact
 ```
 
 ## Create Rebalancing Requests
-Now we can aggregate eligible portfolios to define rebalancing groups by asset class, manager and strategy.  This might be a job that kicks off every day with the current date, but for the PoC we can do this with a query using the cockroach sql shell command below.  **Note**: with Windows PowerShell use use two pairs of double quotes around each of the table and field names, i.e. ``` \""AssetClass\"" ```.
+Now we can aggregate eligible portfolios to define rebalancing groups by asset class, manager and strategy.  But before we do we need to select a market date.  We can get a list of open dates for our eligible portfolios with the query below.  **Note**: with Windows PowerShell use two pairs of double quotes around each of the table and field names, i.e. ``` \""Portfolios\"" ```
+```
+cockroach sql --url "$conn_str" -e """
+select to_char(\"OpenedOn\", 'YYYY') as \"Year\",
+       max(\"OpenedOn\") as \"LastOpen\",
+       count(\"Id\") as \"NumPortfolios\"
+from \"Portfolios\"
+where \"Eligible\" = true
+group by 1
+order by 1; 
+"""
+```
+
+Then we can define a variable for the market date that we'll use to rebalance portfolios against.  On Mac variables are assigned like ```my_var="example"``` and on Windows we proceed the variable assignment with a $ symbol ```$my_var="example"```.
+```
+market_date="2024-11-14"
+```
+
+This might be a job that kicks off every day with the current date, but for the PoC we can do this with a query using the cockroach sql shell command below.  **Note**: with Windows PowerShell use use two pairs of double quotes around each of the table and field names, i.e. ``` \""AssetClass\"" ```.
 ```
 cockroach sql --url "$conn_str" -e """
 with market_date as (
