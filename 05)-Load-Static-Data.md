@@ -45,7 +45,7 @@ We'll store this information as variables in the terminal shell window. On Mac v
 ```
 conn_str="postgresql://root@localhost:26257/holdings?sslmode=require&sslcert=certs%2Fclient.root.crt&sslkey=certs%2Fclient.root.key&sslrootcert=certs%2Fca.crt"
 num_connections=10
-num_portfolios=10000
+num_portfolios=100
 ```
 
 Then we can use our dbworkload script to create the portfolios.
