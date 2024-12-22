@@ -89,7 +89,7 @@ aggregation as (
     join holdings.\"PortfolioManagers\" m on m.\"Id\" = p.\"ManagerId\"
     join holdings.\"Positions\" x on x.\"PortfolioId\" = p.\"Id\"
     where p.\"Eligible\" = true
-      and p.\"OpenedOn\" <= (select value from market_date)
+      and cast(p.\"OpenedOn\" as Date) <= (select value from market_date)
     group by x.\"AssetClass\", m.\"Name\", p.\"Strategy\"
 ),
 groups as (
