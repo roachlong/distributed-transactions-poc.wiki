@@ -57,6 +57,41 @@ WITH key_column='BlockOrderCode', unordered;
 """
 ```
 
+## Trade Fills Database Table
+We'll want to create a new table in our orders schema to track the completion of trade fills and avoid issues related to duplicate message delivery.  Define a TradeFill object class in our DistributedTransactions.Domain/Order package with the following fields.
+```
+public string BlockOrderCode { get; set; }
+public int BlockOrderSeqNum { get; set; }
+public DateTime Date { get; set; }
+public long? FilledQuantity { get; set; }
+public double? Price { get; set; }
+public long? CancelledQuantity { get; set; }
+public OrderDestination? NewDestination { get; set; }
+public OrderType? NewType { get; set; }
+public OrderRestriction? NewRestriction { get; set; }
+public long? NewQuantity { get; set; }
+```
+
+Then add a TradeFills DbSet to our OrdersDbContext and a TradeFillsConfiguration class that creates a unique index on the required BlockOrderCode, BlockOrderSeqNum, and Date fields.
+
+Before migrating the data model into the database we need to set an environment variable for the database url using the credentials you provided when the database was created. On Mac
+```
+export DATABASE_URL="postgresql://me:secret@localhost:26257/defaultdb?sslmode=require"
+```
+
+Or on Windows
+```
+$env:DATABASE_URL = "postgresql://me:secret@localhost:26257/defaultdb?sslmode=require"
+```
+
+Now we can create a new migration file for the database change and update our schema.
+```
+cd DistributedTransactions.Console
+dotnet ef migrations add TradeFillsTable --context OrdersDbContext --startup-project ./ --project ../DistributedTransactions.Data/
+dotnet ef database update --context OrdersDbContext --startup-project ./ --project ../DistributedTransactions.Data/
+```
+**Note**: you may need to remove any AlterColumn statements from the migration file before executing the update and that example code for the for the [TradeFill Model](https://github.com/roachlong/distributed-transactions-poc/tree/develop/DistributedTransactions.Domain/Orders/TradeFill.cs), [Configuration Class](https://github.com/roachlong/distributed-transactions-poc/tree/develop/DistributedTransactions.Data/Configurations/TradeFillConfiguration.cs) and [Migration File](https://github.com/roachlong/distributed-transactions-poc/tree/develop/DistributedTransactions.Data/Migrations/OrdersDb/20241228191328_TradeFillsTable.cs) is available in the develop branch of our source repository.
+
 ## Trade Fills Console App
 Execute the following commands from the main project folder to create a new console app for the trade fills consumer.
 ```
@@ -76,25 +111,14 @@ Add a TradeFillsConfig.cs file for the ConsumerConfig with the following propert
 BootstrapServers = "localhost:9092",
 GroupId = $"TradeFills-{partition}",
 AutoOffsetReset = AutoOffsetReset.Earliest,
-EnableAutoCommit = false
+EnableAutoCommit = true,
+EnableAutoOffsetStore = false
 ```
 **Note** that the example code is available in the [develop branch](https://github.com/roachlong/distributed-transactions-poc/tree/develop/DistributedTransactions.TradeFills/TradeFillsConfig.cs) of our source repository.
 
-Also define a TradeFill object in our OrdersDbContext with the following fields.
-```
-public string Code { get; set; }
-public DateTime Date { get; set; }
-public long? FilledQuantity { get; set; }
-public double? Price { get; set; }
-public long? CancelledQuantity { get; set; }
-public OrderDestination? NewDestination { get; set; }
-public OrderType? NewType { get; set; }
-public OrderRestriction? NewRestriction { get; set; }
-public long? NewQuantity { get; set; }
-```
-
-And implement a method in OrdersDbContext that updates block orders with new trade fills by:
-1) use list comprehension with a common table expression to execute a batch of updates
+Implement a method in OrdersDbContext that updates block orders with new trade fills by:
+1) use list comprehension with a common table expression to execute a batch of inserts as at CTE
+1) ignore any conflicts on insert (duplicates) and return all fields for all records to be used in the update
 1) and update how much was Filled and update the prorated Price when FilledQuantity is not null
 1) and update how much was Cancelled when CancelledQuantity is not null
 1) and update the Destination / Type / Restriction / Quantity when the New value is not null
@@ -117,6 +141,8 @@ You'll want to implement the following for the execution of each consumer task:
 1) listen for new trade allocation messages and covert to a trade fill in the internal buffer
 1) flush the buffer to the database using a new OrdersDbContext method for trade fills
 
+We should also leverage manual offset store for Kafka message consumption so that we can appropriately acknowledge the last offset message when we complete a batch update for our trade fills.  Note the use of the auto commit and offset store properties in our TradeFill topic configuration.  Then apply the consumer StoreOffset whenever the internal buffer is flushed and data is written to the database.
+
 **Note** that the example code is available in the [develop branch](https://github.com/roachlong/distributed-transactions-poc/tree/develop/DistributedTransactions.TradeFills/TradeFillsProgram.cs) of our source repository.
 
 ## Verify the Flow
@@ -126,3 +152,18 @@ dotnet build
 export DATABASE_URL="postgresql://me:secret@localhost:26257/orders?sslmode=require"
 dotnet DistributedTransactions.TradeFills/bin/Debug/net8.0/DistributedTransactions.TradeFills.dll
 ```
+
+To restart the test flow you can delete data from the following tables.
+```
+delete from orders."TradeFills" where "BlockOrderSeqNum" <> -1;
+delete from allocations."Trades" where "Type" <> -1;
+delete from trades."BustedTrades" where "Type" <> -1;
+delete from trades."ExecutedTrades" where "Type" <> -1;
+delete from trades."ReplacedTrades" where "Type" <> -1;
+delete from orders."CustomerOrders" where "Type" <> -1;
+delete from orders."BlockOrders" where "Type" <> -1;
+delete from orders."RebalancingSecurities" where "RequestNumber" <> -1;
+delete from orders."RebalancingRequests" where "RequestNumber" <> -1;
+
+```
+Then recreate the topics from the Kafka UI and initialize a new rebalancing request following the steps [here](https://github.com/roachlong/distributed-transactions-poc/wiki/06\)-Initialize-the-Workflow).
