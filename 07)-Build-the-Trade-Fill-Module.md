@@ -166,4 +166,4 @@ delete from orders."RebalancingSecurities" where "RequestNumber" <> -1;
 delete from orders."RebalancingRequests" where "RequestNumber" <> -1;
 
 ```
-Then recreate the topics from the Kafka UI and initialize a new rebalancing request following the steps [here](https://github.com/roachlong/distributed-transactions-poc/wiki/06\)-Initialize-the-Workflow).
+Then recreate the topics from the Kafka UI and initialize a new rebalancing request following the steps [here](https://github.com/roachlong/distributed-transactions-poc/wiki/06\)-Initialize-the-Workflow#create-rebalancing-requests).
