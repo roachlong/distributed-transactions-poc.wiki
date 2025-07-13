@@ -19,8 +19,8 @@ CREATE INDEX ON "Trades" ("Date", "Symbol", "Direction", "Type", "NewType", "Des
 """
 ```
 
-## Create a Multi-Platform App UI Project
-Execute the following commands from the main project folder to create a new multi-platform app UI for trade allocations.
+## Multi-Platform App UI Project
+Execute the following commands from the main project folder to create a new multi-platform app UI for trade allocations.  We will use this to test keyset pagination.
 ```
 sudo dotnet workload install maui
 dotnet new maui -n DistributedTransactions.TradeViewer
